@@ -1,0 +1,13 @@
+-- Supabase Edge Function: Revoke a device token
+-- This function marks a device as blocked/revoked in the devices table,
+-- logs the action in audit_logs via triggers, and prevents further use.
+-- Access: Only super_admin or the device owner via protected admin channel.
+
+{
+  "name": "revoke-device-token",
+  "description": "Revoke a device token and block the device.",
+  "entrypoint": "revoke_device_token.ts",
+  "timeout": 30,
+  "verifyJWT": true,
+  "permissions": ["database"]
+}
