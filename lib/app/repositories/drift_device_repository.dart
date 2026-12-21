@@ -1,4 +1,4 @@
-﻿import 'package:drift/drift.dart';
+import 'package:drift/drift.dart';
 import 'package:smart_pos_app/domain/repositories/device_repository.dart';
 import 'package:smart_pos_app/domain/value_objects/device_token.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -17,7 +17,7 @@ class DeviceTokenTable extends Table {
 /// Drift database instance (requires `drift_codegen` to generate `_$AppDatabase`).
 @DriftDatabase(tables: [DeviceTokenTable])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(QueryExecutor e) : super(e);
+  AppDatabase(super.e);
 
   @override
   int get schemaVersion => 1;
