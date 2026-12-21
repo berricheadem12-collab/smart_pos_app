@@ -1,42 +1,39 @@
-﻿name: Windows Build & Tests
+name: Windows Build & Tests
 
 on:
-push:
-branches: [ main, master ]
-pull_request:
-branches: [ main, master ]
-workflow_dispatch:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
-build-windows:
-runs-on: windows-latest
-defaults:
-  run:
-    working-directory: .
+  build-windows:
+    runs-on: windows-latest
 
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Setup Flutter
-    uses: subosito/flutter-action@v2
-    with:
-      channel: stable
-      flutter-version: '3.50.3'
-      cache: true
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.3"
+          cache: true
 
-  - name: Install dependencies
-    run: flutter pub get
+      - name: Install dependencies
+        run: flutter pub get
 
-  - name: Analyze active entrypoints
-    run: flutter analyze lib\main.dart lib\app\repositories\drift_device_repository.dart
+      - name: Analyze active entrypoints
+        run: flutter analyze lib\main.dart lib\app\repositories\drift_device_repository.dart
 
-  - name: Run protected tests
-    run: flutter test test\app\guards\device_startup_guard_test.dart test\domain\repositories\device_repository_test.dart
+      - name: Run protected tests
+        run: flutter test test\app\guards\device_startup_guard_test.dart test\domain\repositories\device_repository_test.dart
 
-  - name: Build Windows release
-    shell: pwsh
-    run: |
-      flutter build windows --release `
-        "--dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}" `
-        "--dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}"
+      - name: Build Windows release
+        shell: pwsh
+        run: |
+          flutter build windows --release `
+            "--dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}" `
+            "--dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}"
