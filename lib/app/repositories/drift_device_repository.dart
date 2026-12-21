@@ -26,9 +26,19 @@ class AppDatabase extends _$AppDatabase {
 class DriftDeviceRepository implements DeviceRepository {
   final AppDatabase _db;
   final SyncService _syncService;
-  final SupabaseClient _supabase = Supabase.instance.client;
+  final SupabaseClient? _supabase;
 
-  DriftDeviceRepository(this._db, [SyncService? syncService]) : _syncService = syncService ?? SyncService();
+  DriftDeviceRepository(this._db, [SyncService? syncService, SupabaseClient? supabase])
+  : _syncService = syncService ?? SyncService(),
+    _supabase = supabase ?? _trySupabaseClient();
+
+static SupabaseClient? _trySupabaseClient() {
+try {
+  return Supabase.instance.client;
+} catch (_) {
+  return null;
+}
+}
 
   @override
   Future<DeviceToken> bindDevice({required String deviceId}) async {
@@ -44,10 +54,10 @@ class DriftDeviceRepository implements DeviceRepository {
     );
     // Sync only token_hash to Supabase; other fields stay local.
     _syncService.queueDeviceTokenSync(deviceId, token.tokenHash);
-    _supabase.from('devices').upsert({
+    if (_supabase != null) { await _supabase.from('devices').upsert({
       'device_id': deviceId,
       'token_hash': token.tokenHash,
-    });
+    }); }
     return token;
   }
 
@@ -64,10 +74,10 @@ class DriftDeviceRepository implements DeviceRepository {
       ),
     );
     _syncService.queueDeviceTokenSync(deviceId, token.tokenHash);
-    _supabase.from('devices').upsert({
+    if (_supabase != null) { await _supabase.from('devices').upsert({
       'device_id': deviceId,
       'token_hash': token.tokenHash,
-    });
+    }); }
     return token;
   }
 
@@ -83,11 +93,11 @@ class DriftDeviceRepository implements DeviceRepository {
       ),
     );
     _syncService.queueDeviceRevokeSync(deviceId, true);
-    _supabase.from('devices').upsert({
+    if (_supabase != null) { await _supabase.from('devices').upsert({
       'device_id': deviceId,
       'is_blocked': true,
       'revoked_at': DateTime.now().toIso8601String(),
-    });
+    }); }
   }
 
   @override
