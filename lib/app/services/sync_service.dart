@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -29,9 +30,9 @@ class SyncService {
       // Example: {'table': 'devices', 'operation': 'upsert', 'data': {...}}
       // Implementation depends on specific use case
       // For now, we'll just log the batch
-      print('Syncing batch of ${batchSlice.length} operations:');
+      debugPrint('Syncing batch of ${batchSlice.length} operations:');
       for (final op in batchSlice) {
-        print('- Table: ${op['table']}, Operation: ${op['operation']}, Data: ${op['data']}');
+        debugPrint('- Table: ${op['table']}, Operation: ${op['operation']}, Data: ${op['data']}');
       }
     }
   }
